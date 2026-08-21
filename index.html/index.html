@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Control de Gastos Personales</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 30px 15px;
+            color: #333;
+        }
+
+        .contenedor {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        /* ENCABEZADO */
+
+        .encabezado {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .icono {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: #4f46e5;
+            font-size: 34px;
+            margin-bottom: 8px;
+        }
+
+        .subtitulo {
+            color: #666;
+            font-size: 16px;
+        }
+
+        /* RESUMEN */
+
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .tarjeta {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            text-align: center;
+        }
+
+        .tarjeta h3 {
+            font-size: 15px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .tarjeta p {
+            font-size: 28px;
+            font-weight: bold;
+            color: #4f46e5;
+        }
+
+        .tarjeta.total p {
+            color: #16a34a;
+        }
+
+        .tarjeta.cantidad p {
+            color: #ea580c;
+        }
+
+        /* FORMULARIO */
+
+        .formulario-contenedor {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .formulario-contenedor h2 {
+            color: #4f46e5;
+            margin-bottom: 18px;
+            font-size: 22px;
+        }
+
+        .formulario {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr auto;
+            gap: 12px;
+        }
+
+        input,
+        select {
+            padding: 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+        }
+
+        .btn-agregar {
+            background: linear-gradient(135deg,#4f46e5,#7c3aed);
+            color: white;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-agregar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79,70,229,0.4);
+        }
+
+        /* MENSAJES */
+
+        .mensaje {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 20px;
+        }
+
+        .error {
+            color: #dc2626;
+        }
+
+        .exito {
+            color: #16a34a;
+        }
+
+        /* TABLA */
+
+        .tabla-contenedor {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            overflow-x: auto;
+        }
+
+        .tabla-contenedor h2 {
+            color: #4f46e5;
+            margin-bottom: 18px;
+            font-size: 22px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #4f46e5;
+            color: white;
+            padding: 14px;
+            text-align: left;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tr:hover {
+            background: #f5f3ff;
+        }
+
+        .monto {
+            font-weight: bold;
+            color: #16a34a;
+        }
+
+        .categoria {
+            background: #ede9fe;
+            color: #5b21b6;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* BOTÓN EDITAR */
+
+        .btn-editar {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        .btn-editar:hover {
+            background: #d97706;
+        }
+
+        /* BOTÓN ELIMINAR */
+
+        .btn-eliminar {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-eliminar:hover {
+            background: #dc2626;
+        }
+
+        .sin-gastos {
+            text-align: center;
+            color: #777;
+            padding: 30px;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        /* DISEÑO PARA CELULAR */
+
+        @media (max-width: 800px) {
+
+            .resumen {
+                grid-template-columns: 1fr;
+            }
+
+            .formulario {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="contenedor">
+
+        <!-- ENCABEZADO -->
+
+        <div class="encabezado">
+
+            <div class="icono">💰</div>
+
+            <h1>Control de Gastos Personales</h1>
+
+            <p class="subtitulo">
+                Organiza, registra y controla tus gastos de manera sencilla.
+            </p>
+
+        </div>
+
+
+        <!-- RESUMEN -->
+
+        <div class="resumen">
+
+            <div class="tarjeta total">
+
+                <h3>Total gastado</h3>
+
+                <p>
+                    $<span id="total">0.00</span>
+                </p>
+
+            </div>
+
+
+            <div class="tarjeta cantidad">
+
+                <h3>Cantidad de gastos</h3>
+
+                <p id="cantidadGastos">
+                    0
+                </p>
+
+            </div>
+
+
+            <div class="tarjeta">
+
+                <h3>Promedio por gasto</h3>
+
+                <p>
+                    $<span id="promedio">0.00</span>
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- FORMULARIO -->
+
+        <div class="formulario-contenedor">
+
+            <h2>
+                ➕ Registrar nuevo gasto
+            </h2>
+
+            <div class="formulario">
+
+                <input
+                    type="text"
+                    id="concepto"
+                    placeholder="Concepto del gasto"
+                >
+
+                <select id="categoria">
+
+                    <option value="">
+                        Categoría
+                    </option>
+
+                    <option value="Alimentación">
+                        🍔 Alimentación
+                    </option>
+
+                    <option value="Transporte">
+                        🚌 Transporte
+                    </option>
+
+                    <option value="Estudios">
+                        📚 Estudios
+                    </option>
+
+                    <option value="Entretenimiento">
+                        🎮 Entretenimiento
+                    </option>
+
+                    <option value="Salud">
+                        ❤️ Salud
+                    </option>
+
+                    <option value="Otros">
+                        📦 Otros
+                    </option>
+
+                </select>
+
+
+                <input
+                    type="number"
+                    id="monto"
+                    placeholder="Monto ($)"
+                    min="0.01"
+                    step="0.01"
+                >
+
+
+                <button
+                    class="btn-agregar"
+                    id="botonAgregar"
+                    onclick="agregarGasto()"
+                >
+                    Agregar gasto
+                </button>
+
+            </div>
+
+
+            <div
+                id="mensaje"
+                class="mensaje"
+            ></div>
+
+        </div>
+
+
+        <!-- TABLA -->
+
+        <div class="tabla-contenedor">
+
+            <h2>
+                📋 Gastos registrados
+            </h2>
+
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Concepto
+                        </th>
+
+                        <th>
+                            Categoría
+                        </th>
+
+                        <th>
+                            Monto
+                        </th>
+
+                        <th>
+                            Acción
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="listaGastos">
+
+                    <tr>
+
+                        <td
+                            colspan="4"
+                            class="sin-gastos"
+                        >
+                            No hay gastos registrados todavía.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <footer>
+
+            Control de Gastos Personales © 2026
+
+        </footer>
+
+    </div>
+
+
+    <script>
+
+        // ARREGLO PARA GUARDAR LOS GASTOS
+
+        let gastos = [];
+
+        // VARIABLE PARA SABER SI ESTAMOS EDITANDO
+
+        let indiceEditando = -1;
+
+
+        // FUNCIÓN PARA AGREGAR O EDITAR
+
+        function agregarGasto() {
+
+            const concepto =
+                document.getElementById("concepto").value.trim();
+
+            const categoria =
+                document.getElementById("categoria").value;
+
+            const monto =
+                parseFloat(
+                    document.getElementById("monto").value
+                );
+
+            const mensaje =
+                document.getElementById("mensaje");
+
+
+            // VALIDACIÓN
+
+            if (
+                concepto === "" ||
+                categoria === "" ||
+                isNaN(monto) ||
+                monto <= 0
+            ) {
+
+                mensaje.textContent =
+                    "⚠️ Completa todos los campos correctamente.";
+
+                mensaje.className =
+                    "mensaje error";
+
+                return;
+            }
+
+
+            // CREAR GASTO
+
+            const gasto = {
+
+                concepto: concepto,
+
+                categoria: categoria,
+
+                monto: monto
+
+            };
+
+
+            // SI ESTAMOS EDITANDO
+
+            if (indiceEditando !== -1) {
+
+                gastos[indiceEditando] = gasto;
+
+                indiceEditando = -1;
+
+                document.getElementById("botonAgregar").textContent =
+                    "Agregar gasto";
+
+                mensaje.textContent =
+                    "✅ Gasto actualizado correctamente.";
+
+            }
+
+            // SI ES UN GASTO NUEVO
+
+            else {
+
+                gastos.push(gasto);
+
+                mensaje.textContent =
+                    "✅ Gasto agregado correctamente.";
+
+            }
+
+
+            mensaje.className =
+                "mensaje exito";
+
+
+            // MOSTRAR GASTOS
+
+            mostrarGastos();
+
+
+            // LIMPIAR FORMULARIO
+
+            document.getElementById("concepto").value = "";
+
+            document.getElementById("categoria").value = "";
+
+            document.getElementById("monto").value = "";
+
+        }
+
+
+        // FUNCIÓN PARA MOSTRAR LOS GASTOS
+
+        function mostrarGastos() {
+
+            const lista =
+                document.getElementById("listaGastos");
+
+
+            lista.innerHTML = "";
+
+
+            // SI NO HAY GASTOS
+
+            if (gastos.length === 0) {
+
+                lista.innerHTML = `
+
+                    <tr>
+
+                        <td
+                            colspan="4"
+                            class="sin-gastos"
+                        >
+                            No hay gastos registrados todavía.
+                        </td>
+
+                    </tr>
+
+                `;
+
+                actualizarResumen();
+
+                return;
+            }
+
+
+            // RECORRER LOS GASTOS
+
+            gastos.forEach((gasto, indice) => {
+
+                const fila =
+                    document.createElement("tr");
+
+
+                fila.innerHTML = `
+
+                    <td>
+                        ${gasto.concepto}
+                    </td>
+
+                    <td>
+
+                        <span class="categoria">
+                            ${gasto.categoria}
+                        </span>
+
+                    </td>
+
+                    <td class="monto">
+                        $${gasto.monto.toFixed(2)}
+                    </td>
+
+                    <td>
+
+                        <button
+                            class="btn-editar"
+                            onclick="editarGasto(${indice})"
+                        >
+                            📝 Editar
+                        </button>
+
+
+                        <button
+                            class="btn-eliminar"
+                            onclick="eliminarGasto(${indice})"
+                        >
+                            🗑️ Eliminar
+                        </button>
+
+                    </td>
+
+                `;
+
+
+                lista.appendChild(fila);
+
+            });
+
+
+            actualizarResumen();
+
+        }
+
+
+        // FUNCIÓN PARA EDITAR
+
+        function editarGasto(indice) {
+
+            const gasto =
+                gastos[indice];
+
+
+            document.getElementById("concepto").value =
+                gasto.concepto;
+
+
+            document.getElementById("categoria").value =
+                gasto.categoria;
+
+
+            document.getElementById("monto").value =
+                gasto.monto;
+
+
+            indiceEditando =
+                indice;
+
+
+            document.getElementById("botonAgregar").textContent =
+                "💾 Guardar cambios";
+
+
+            document.getElementById("mensaje").textContent =
+                "📝 Modifica los datos y presiona Guardar cambios.";
+
+
+            document.getElementById("mensaje").className =
+                "mensaje exito";
+
+
+            document.getElementById("concepto").focus();
+
+        }
+
+
+        // FUNCIÓN PARA ELIMINAR
+
+        function eliminarGasto(indice) {
+
+            gastos.splice(indice, 1);
+
+
+            // SI ESTÁBAMOS EDITANDO ESE GASTO
+
+            if (indiceEditando === indice) {
+
+                indiceEditando = -1;
+
+                document.getElementById("botonAgregar").textContent =
+                    "Agregar gasto";
+
+                document.getElementById("concepto").value = "";
+
+                document.getElementById("categoria").value = "";
+
+                document.getElementById("monto").value = "";
+
+            }
+
+
+            mostrarGastos();
+
+
+            document.getElementById("mensaje").textContent =
+                "🗑️ Gasto eliminado correctamente.";
+
+
+            document.getElementById("mensaje").className =
+                "mensaje exito";
+
+        }
+
+
+        // FUNCIÓN PARA ACTUALIZAR EL RESUMEN
+
+        function actualizarResumen() {
+
+            let total = 0;
+
+
+            gastos.forEach(gasto => {
+
+                total += gasto.monto;
+
+            });
+
+
+            // MOSTRAR TOTAL
+
+            document.getElementById("total").textContent =
+                total.toFixed(2);
+
+
+            // MOSTRAR CANTIDAD
+
+            document.getElementById("cantidadGastos").textContent =
+                gastos.length;
+
+
+            // CALCULAR PROMEDIO
+
+            let promedio = 0;
+
+
+            if (gastos.length > 0) {
+
+                promedio =
+                    total / gastos.length;
+
+            }
+
+
+            document.getElementById("promedio").textContent =
+                promedio.toFixed(2);
+
+        }
+
+
+    </script>
+
+</body>
+</html>
